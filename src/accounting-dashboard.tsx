@@ -1,5 +1,16 @@
 import { useState } from "react";
 
+type Status = "reconciled" | "unmatched" | "pending" | "draft" | "upcoming";
+type PaymentType = "lab" | "df" | "vendor" | "commission";
+
+type PaymentCalendarItem = {
+  date: string;
+  label: string;
+  amount: string;
+  type: PaymentType;
+  status: Status;
+};
+
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: "⬛" },
   { id: "receivables", label: "Receivables", icon: "↙" },
@@ -45,7 +56,7 @@ const mockOverview = {
   unreconciledEntries: 3,
 };
 
-const mockPaymentCalendar = [
+const mockPaymentCalendar: PaymentCalendarItem[] = [
   { date: "Jun 20", label: "Lab – BioRef Sdn Bhd", amount: "RM 3,200", type: "lab", status: "upcoming" },
   { date: "Jun 22", label: "DF – Dr. Lim Wei", amount: "RM 4,500", type: "df", status: "upcoming" },
   { date: "Jun 25", label: "Vendor – MedSupply Co", amount: "RM 8,100", type: "vendor", status: "upcoming" },
@@ -64,15 +75,15 @@ const mockReconciliation = [
   { ref: "REC-2603", date: "Jun 18", source: "Daily Closing – Reception", collected: "RM 9,950", matched: "RM 9,950", status: "reconciled" },
 ];
 
-const Badge = ({ status }) => {
-  const map = {
+const Badge = ({ status }: { status: Status | string }) => {
+  const map: Record<Status, { bg: string; color: string; label: string }> = {
     reconciled: { bg: "#0D2F24", color: COLORS.green, label: "Reconciled" },
     unmatched: { bg: "#2F1A1A", color: COLORS.red, label: "Unmatched" },
     pending: { bg: "#2A2514", color: COLORS.amber, label: "Pending" },
     draft: { bg: "#1A1E2F", color: COLORS.accent, label: "Draft" },
     upcoming: { bg: "#1A1E2F", color: COLORS.accent, label: "Upcoming" },
   };
-  const s = map[status] || { bg: "#222", color: "#aaa", label: status };
+  const s = status in map ? map[status as Status] : { bg: "#222", color: "#aaa", label: String(status) };
   return (
     <span style={{ background: s.bg, color: s.color, borderRadius: 4, padding: "2px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5, textTransform: "uppercase" }}>
       {s.label}
@@ -80,7 +91,7 @@ const Badge = ({ status }) => {
   );
 };
 
-const typeColor = { lab: COLORS.accent, df: "#A78BFA", vendor: COLORS.amber, commission: COLORS.green };
+const typeColor: Record<PaymentType, string> = { lab: COLORS.accent, df: "#A78BFA", vendor: COLORS.amber, commission: COLORS.green };
 
 function OverviewPanel() {
   return (
